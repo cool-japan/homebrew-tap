@@ -24,6 +24,8 @@ The command has the name of the formula. All of the programs are written in Rust
   have both at the same time: `brew uninstall fop` first.
 - **`oxixml` and `fop` are finished programs.** They install in seconds, with no dependency, on Macs with Apple silicon or Intel processors
   and on Linux for ARM and x86-64. The programs for Linux are static: they use no library of your distribution, and none of Homebrew.
+  With large files they take up to 1.3 times as long as a program that is compiled for your system, for Canonical XML 1.8 times
+  (measured with 0.2.1 on ARM). `cargo install oxixml-cli` or `cargo install fop-cli` gives you that one.
   Homebrew itself [asks for a C compiler](https://docs.brew.sh/Homebrew-on-Linux#requirements) on Linux. Without one, take the archive from the release page of
   [OxiXML](https://github.com/cool-japan/oxixml/releases) or [FOP](https://github.com/cool-japan/fop/releases): the program in it runs as it is.
 - **The others are compiled on your computer**, which takes three to ten minutes, for `oxiz` and `oxigeo` longer. The source comes from [crates.io](https://crates.io), with the
