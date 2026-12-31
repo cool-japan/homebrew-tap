@@ -23,6 +23,7 @@ version=${version#v}
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+mkdir "$work/downloads" "$work/program" "$work/home"
 gh release download "v$version" --repo "$repository" --pattern SHA256SUMS.txt --dir "$work"
 
 # Each address names its target, and the checksum follows it. The version of the formula is the one in the addresses.
@@ -47,20 +48,25 @@ awk -v name="$name" -v version="$version" '
 # What Homebrew will download, by the addresses and checksums in the new formula
 count=0
 while read -r address sum; do
-  curl --fail --silent --show-error --location --retry 3 --output "$work/${address##*/}" "$address"
-  echo "$sum  $work/${address##*/}" | shasum -a 256 --check --status || fail "$address does not have the checksum $sum"
+  curl --fail --silent --show-error --location --retry 3 --output "$work/downloads/${address##*/}" "$address"
+  echo "$sum  $work/downloads/${address##*/}" | shasum -a 256 --check --status || fail "$address does not have the checksum $sum"
   echo "$sum  ${address##*/}"
   count=$((count + 1))
 done < <(awk -F '"' '$1 ~ /^ *url / { url = $2 } $1 ~ /^ *sha256 / { print url, $2 }' "$work/new.rb")
 [ "$count" -eq 4 ] || fail "$formula has $count archives in place of 4"
 
-# The program for this computer
-case $(uname -s) in
-  Darwin) target=$(uname -m | sed 's/arm64/aarch64/')-apple-darwin ;;
-  *) target=$(uname -m)-unknown-linux-musl ;;
-esac
-tar -xzf "$work/$name-$version-$target.tar.gz" -C "$work"
-"$work/$name-$version-$target/$name" --version | grep -F "$version" || fail "$name for $target is not version $version"
+# The program for this computer. It is started without the environment, which may hold the login of `gh`. In a workflow it
+# is not started at all: a token may be on the disk there, and the workflow has tried the program in a job without one.
+if [ -z "${CI:-}" ]; then
+  case $(uname -s) in
+    Darwin) target=$(uname -m | sed 's/arm64/aarch64/')-apple-darwin ;;
+    *) target=$(uname -m)-unknown-linux-musl ;;
+  esac
+  program=$name-$version-$target/$name
+  tar -xzf "$work/downloads/$name-$version-$target.tar.gz" -C "$work/program" "$program"
+  env -i HOME="$work/home" PATH=/usr/bin:/bin "$work/program/$program" --version | grep -F "$version" ||
+    fail "$name for $target is not version $version"
+fi
 
 if cmp -s "$work/new.rb" "$formula"; then
   echo "$formula has $version already"
