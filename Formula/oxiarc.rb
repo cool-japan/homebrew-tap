@@ -1,8 +1,8 @@
 class Oxiarc < Formula
   desc "Archiver for ZIP, TAR, LZH, 7z and other formats"
   homepage "https://github.com/cool-japan/oxiarc"
-  url "https://static.crates.io/crates/oxiarc-cli/oxiarc-cli-0.4.2.crate"
-  sha256 "35a2eada2a23e44e71d3d7f7e1cf5cba641f95d0bbf10b694e28573a1ca064bc"
+  url "https://static.crates.io/crates/oxiarc-cli/oxiarc-cli-0.4.3.crate"
+  sha256 "7a4382189869ad4f7ef29bef9e440201c4a48049d3b6aad2f3a03ccaa7f05376"
   license "Apache-2.0"
 
   # Not "rust": it would come before the cargo of a rustup that is already there, and it needs LLVM.
