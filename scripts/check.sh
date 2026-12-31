@@ -1,5 +1,5 @@
 #!/bin/sh
-# check.sh FORMULA...: installs the formulas of this folder from source in a fresh container, tests and audits them.
+# check.sh FORMULA...: installs the formulas of this folder in a fresh container, tests and audits them.
 # It needs Docker. JOBS is the number of processor cores to use (4).
 set -eu
 cd "$(dirname "$0")/.."

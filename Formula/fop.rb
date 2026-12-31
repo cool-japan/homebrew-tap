@@ -1,24 +1,35 @@
 class Fop < Formula
   desc "XSL-FO processor for PDF, PostScript, SVG, images and plain text"
   homepage "https://github.com/cool-japan/fop"
-  url "https://static.crates.io/crates/fop-cli/fop-cli-0.2.1.crate"
-  sha256 "4f8985a79c8ae3fd53b7c8a135f4be8a5f3aa0801d8e1170d9567150f5234b27"
   license "Apache-2.0"
 
-  # Not "rust": it would come before the cargo of a rustup that is already there, and it needs LLVM.
-  depends_on "rustup" => :build
-
-  deny_network_access!
-
-  def fetch
-    # A fixed toolchain, in the home directory of the build, which is deleted afterwards
-    system "rustup", "set", "profile", "minimal"
-    system "rustup", "default", "1.95.0"
-    system "cargo", "fetch", *std_cargo_fetch_args
+  on_macos do
+    on_arm do
+      url "https://github.com/cool-japan/fop/releases/download/v0.2.1/fop-0.2.1-aarch64-apple-darwin.tar.gz"
+      sha256 "5faf908a021fa660b3dc3946ec52ed7cab5c36874023ec2e1f1ae7c1781cfc12"
+    end
+    on_intel do
+      url "https://github.com/cool-japan/fop/releases/download/v0.2.1/fop-0.2.1-x86_64-apple-darwin.tar.gz"
+      sha256 "19901494bac54ddf4b7e2141184b67fb9b65046c1dd461a7076c4616684e6661"
+    end
   end
 
+  on_linux do
+    on_arm do
+      url "https://github.com/cool-japan/fop/releases/download/v0.2.1/fop-0.2.1-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "39d6e8d1282e6db60e0b6c820fe7b1426346db7269fb2c9fec033b64931efc2b"
+    end
+    on_intel do
+      url "https://github.com/cool-japan/fop/releases/download/v0.2.1/fop-0.2.1-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "eed22caf8671f6a87594e69908e9abdcb528f3d42f7bfc080b0db17478d8fbd6"
+    end
+  end
+
+  # On an older Linux, Homebrew adds its own glibc and gcc to every formula. A static program needs neither.
+  def add_global_deps_to_spec(_spec); end
+
   def install
-    system "cargo", "install", *std_cargo_args
+    bin.install "fop"
   end
 
   test do

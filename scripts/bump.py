@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""bump.py [FORMULA...]: write the newest version on crates.io and its checksum into the formulas."""
+"""bump.py [FORMULA...]: write the newest version on crates.io and its checksum into the formulas that compile it."""
 
 import json
 import re
@@ -32,7 +32,8 @@ def bump(path: Path) -> None:
     text = path.read_text(encoding="utf-8")
     source = SOURCE.search(text)
     if source is None:
-        sys.exit(f"{path.name}: the source is not a crate")
+        print(f"{path.stem}: comes from the release page; scripts/update-homebrew-formula.sh {path.stem} renews it")
+        return
     crate, version, checksum = source["crate"], *newest(source["crate"])
     if version == source["version"] and checksum == source["sum"]:
         print(f"{path.stem} {version}: is the newest")

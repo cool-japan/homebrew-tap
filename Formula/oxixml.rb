@@ -1,24 +1,35 @@
 class Oxixml < Formula
   desc "Toolkit for XML and RDF documents"
   homepage "https://github.com/cool-japan/oxixml"
-  url "https://static.crates.io/crates/oxixml-cli/oxixml-cli-0.2.1.crate"
-  sha256 "100ddf391f2f83f2daee8da32f943249e1a230bc07fbe1c66643f0f5942c6bde"
   license "Apache-2.0"
 
-  # Not "rust": it would come before the cargo of a rustup that is already there, and it needs LLVM.
-  depends_on "rustup" => :build
-
-  deny_network_access!
-
-  def fetch
-    # A fixed toolchain, in the home directory of the build, which is deleted afterwards
-    system "rustup", "set", "profile", "minimal"
-    system "rustup", "default", "1.95.0"
-    system "cargo", "fetch", *std_cargo_fetch_args
+  on_macos do
+    on_arm do
+      url "https://github.com/cool-japan/oxixml/releases/download/v0.2.1/oxixml-0.2.1-aarch64-apple-darwin.tar.gz"
+      sha256 "2e83a41ab960423362e39ededfe3637b4dfdf73ee06c2b4bd3646a1d78179bcc"
+    end
+    on_intel do
+      url "https://github.com/cool-japan/oxixml/releases/download/v0.2.1/oxixml-0.2.1-x86_64-apple-darwin.tar.gz"
+      sha256 "30b8381c60eec4caa44d197d1a776e1c1a0f0e30dfd42ee6491d5fb5a302a6e2"
+    end
   end
 
+  on_linux do
+    on_arm do
+      url "https://github.com/cool-japan/oxixml/releases/download/v0.2.1/oxixml-0.2.1-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "0029b5b1fad3e3ee9d32e4d97bc710ec89539cbf80259506f0ea4a6e2c241bdb"
+    end
+    on_intel do
+      url "https://github.com/cool-japan/oxixml/releases/download/v0.2.1/oxixml-0.2.1-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "53d6191ff7fd3509150a23fe929958fa0a6dee86ee5b0445090cd96eff760335"
+    end
+  end
+
+  # On an older Linux, Homebrew adds its own glibc and gcc to every formula. A static program needs neither.
+  def add_global_deps_to_spec(_spec); end
+
   def install
-    system "cargo", "install", *std_cargo_args
+    bin.install "oxixml"
   end
 
   test do

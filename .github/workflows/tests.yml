@@ -1,0 +1,62 @@
+# Installs the formulas that come as finished programs, the way a user does it, and tests them.
+# The formulas that are compiled are not part of it: that takes up to an hour. scripts/check.sh is for them.
+
+name: Tests
+
+on:
+  push:
+    branches:
+      - main
+    paths: &paths
+      - Formula/**
+      - .github/workflows/tests.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  install:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+          # Its glibc is so old that Homebrew adds its own glibc and gcc to every formula that does not refuse them.
+          - ubuntu-22.04
+          - macos-latest
+    env:
+      HOMEBREW_NO_ENV_HINTS: 1
+    steps:
+      # It also puts the commit that is tested in the place of the tap.
+      - uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Install, look for dependencies, test
+        run: |
+          cd "$(brew --repository cool-japan/tap)"
+          git log -1 --oneline
+          for file in Formula/*.rb; do
+            grep --quiet depends_on "$file" && continue
+            name=$(basename "$file" .rb)
+            formula=cool-japan/tap/$name
+            echo "::group::$name"
+            time brew install "$formula"
+            dependencies=$(brew deps --include-build --include-implicit "$formula")
+            [ -z "$dependencies" ] || { echo "::error::$name depends on ${dependencies//$'\n'/, }"; exit 1; }
+            brew test "$formula"
+            echo "::endgroup::"
+            echo "- $name: no dependencies, test passed" >> "$GITHUB_STEP_SUMMARY"
+          done
