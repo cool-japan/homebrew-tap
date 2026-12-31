@@ -10,7 +10,7 @@ brew install cool-japan/tap/oxixml
 |---|---|---|
 | [`oxixml`](https://github.com/cool-japan/oxixml) | toolkit for XML and RDF: format, lint, validate, XSLT, XPath and XQuery, Canonical XML, SPARQL, SVG | finished program |
 | [`fop`](https://github.com/cool-japan/fop) | XSL-FO processor for PDF, PostScript, SVG, PNG, JPEG and plain text | finished program |
-| [`oxiarc`](https://github.com/cool-japan/oxiarc) | archiver: ZIP, TAR, LZH, gzip, xz, zstd, Brotli and others; reads 7z, CAB and ISO 9660, too | compiled |
+| [`oxiarc`](https://github.com/cool-japan/oxiarc) | archiver: ZIP, TAR, LZH, gzip, xz, zstd, Brotli and others; reads 7z, CAB and ISO 9660, too | finished program |
 | [`oxigeo`](https://github.com/cool-japan/oxigeo) | geospatial files: inspect, convert, cut, warp and merge rasters and vectors | compiled |
 | [`oxilean`](https://github.com/cool-japan/oxilean) | proof checker and theorem prover for Lean 4 files, with a language server | compiled |
 | [`oxiz`](https://github.com/cool-japan/oxiz) | SMT solver for problems in SMT-LIB 2 | compiled |
@@ -22,12 +22,13 @@ The command has the name of the formula. All of the programs are written in Rust
 
 - **The full name matters for `fop`.** `brew install fop` is Apache FOP, another program with the same name. Homebrew cannot
   have both at the same time: `brew uninstall fop` first.
-- **`oxixml` and `fop` are finished programs.** They install in seconds, with no dependency, on Macs with Apple silicon or Intel processors
-  and on Linux for ARM and x86-64. The programs for Linux are static: they use no library of your distribution, and none of Homebrew.
-  With large files they take up to 1.3 times as long as a program that is compiled for your system, for Canonical XML 1.8 times
-  (measured with 0.2.1 on ARM). `cargo install oxixml-cli` or `cargo install fop-cli` gives you that one.
+- **`oxixml`, `fop` and `oxiarc` are finished programs.** They install in seconds, with no dependency, on Macs with Apple silicon or Intel
+  processors and on Linux for ARM and x86-64. The programs for Linux are static: they use no library of your distribution, and none of Homebrew.
+  With large files they take up to 1.4 times as long as a program that is compiled for your system, for Canonical XML 1.8 times (measured on ARM).
+  `cargo install oxixml-cli`, `cargo install fop-cli` or `cargo install oxiarc-cli` gives you a program that is compiled for your system.
   Homebrew itself [asks for a C compiler](https://docs.brew.sh/Homebrew-on-Linux#requirements) on Linux. Without one, take the archive from the release page of
-  [OxiXML](https://github.com/cool-japan/oxixml/releases) or [FOP](https://github.com/cool-japan/fop/releases): the program in it runs as it is.
+  [OxiXML](https://github.com/cool-japan/oxixml/releases), [FOP](https://github.com/cool-japan/fop/releases) or
+  [OxiArc](https://github.com/cool-japan/oxiarc/releases): the program in it runs as it is.
 - **The others are compiled on your computer**, which takes three to ten minutes, for `oxiz` and `oxigeo` longer. The source comes from [crates.io](https://crates.io), with the
   exact versions of all dependencies (`Cargo.lock`). You need no Rust for that, and your own `cargo` and `rustc` stay in charge: the compiler is
   loaded for the build and deleted afterwards. What stays is Homebrew's `rustup` (13 MB, on Linux with the libraries that it needs). It works with
@@ -46,7 +47,7 @@ Please report problems with a program in its own repository, and problems with t
 
 ## For maintainers
 
-**`oxixml` and `fop`** come from the release pages on GitHub. When the tag of a version is pushed, `.github/workflows/release.yml` of the program
+**`oxixml`, `fop` and `oxiarc`** come from the release pages on GitHub. When the tag of a version is pushed, `.github/workflows/release.yml` of the program
 attaches the archives and `SHA256SUMS.txt` to the release, and then renews the formula here, if its repository has the secret
 `HOMEBREW_TAP_TOKEN`: a fine-grained personal access token for `cool-japan/homebrew-tap` alone, with the permission *Contents: read and write*.
 Without the secret, one command does it. It needs [`gh`](https://cli.github.com) with a login:
@@ -61,13 +62,13 @@ and starts the program for your computer.
 **The compiled ones** follow the crate of the program on crates.io:
 
 ```bash
-python3 scripts/bump.py                            # all of them; or: … bump.py oxiarc
+python3 scripts/bump.py                            # all of them; or: … bump.py oxilean
 ```
 
 It writes the newest version and its checksum into the formula. Then install and test it in a fresh container, which needs Docker:
 
 ```bash
-sh scripts/check.sh oxiarc
+sh scripts/check.sh oxilean
 ```
 
 Commit and push in both cases. [Tests](.github/workflows/tests.yml) then installs the finished programs on Linux and macOS, looks for dependencies,
